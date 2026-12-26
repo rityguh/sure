@@ -5,7 +5,7 @@ class LoansController < ApplicationController
     :id, :subtype, :rate_type, :interest_rate, :term_months, :initial_balance, :start_date,
     :down_payment, :first_payment_date, :level_final_payment, :insurance_rate, :insurance_rate_type, :day_count_convention,
     :principal_only_transfers, :rate_schedule_snapshot, :term_changes_snapshot,
-    { rate_changes: [ :effective_date, :rate ] },
+    { insurance_premium_rows: [], rate_changes: [ :effective_date, :rate ] },
     { term_change_rows: [ :effective_date, :extra_repayment, :balance, :payment, :term_end_date ] }
   )
 

@@ -53,6 +53,14 @@ en:
       insurance_rate_hint: An annual rate, charged monthly alongside the repayment. Level term is charged on the original balance; decreasing on what is still owed.
       insurance_rate_type: Insurance type
       insurance_rate_type_decreasing_life: Decreasing
+      insurance_rate_type_insurer_table: "Insurer's table"
+      insurance_premiums_hint: "One monthly amount per loan year, as printed by the insurer."
+      insurance_premium_year: "Year %{year}"
+      insurance_premium_add: "Add a year"
+      insurance_premium_remove: "Remove"
+      insurance_premium_paste: "Paste a column"
+      insurance_premium_fill: "Fill the years"
+      insurance_premium_total: "Total over the loan:"
       insurance_rate_type_level_term: Level term
       level_final_payment: "Level final payment"
       level_final_payment_hint: "Keep the last instalment equal to the others and book the rounding difference as interest."

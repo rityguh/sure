@@ -132,6 +132,46 @@ class Loan < ApplicationRecord
     errors.add(:base, :first_payment_not_after_origination) if origin && first_payment_date <= origin
   end
 
+  # The insurer's table as the form edits it: one amount per loan year, with a
+  # decimal point or comma. Trailing blank rows are dropped; a blank between two
+  # amounts is refused, because skipping it would move every later year.
+  def insurance_premium_rows
+    @invalid_insurance_premium_rows ||
+      insurance_premiums.map { |amount| insurance_premium_text(amount) }
+  end
+
+  # Cents as money is written in the user's language, and any finer precision
+  # left as stored.
+  private def insurance_premium_text(amount)
+    text = amount.round(2) == amount ? format("%.2f", amount) : amount.to_s("F")
+    text.sub(".", I18n.t("number.format.separator", default: "."))
+  end
+
+  def insurance_premium_rows=(rows)
+    values = Array(rows).map { |value| value.to_s.strip }
+    values.pop while values.any? && values.last.empty?
+    amounts = values.map { |value| BigDecimal(value.tr(",", "."), exception: false) }
+
+    if amounts.all? { |amount| insurance_premium?(amount) }
+      @invalid_insurance_premium_rows = nil
+      self.insurance_premiums = amounts
+    else
+      @invalid_insurance_premium_rows = values
+    end
+  end
+
+  private def insurance_premium?(amount)
+    amount.present? && amount.finite? && amount >= 0 && amount < 10**12
+  end
+
+  # A refused submission is not stored, so the stored table is checked too: an
+  # import writes the column directly.
+  private def insurance_premiums_must_be_amounts
+    return if @invalid_insurance_premium_rows.nil? && insurance_premiums.all? { |amount| insurance_premium?(amount) }
+
+    errors.add(:base, :invalid_insurance_premiums)
+  end
+
   # #origination_date, for a validation. Nil when there is no account to read
   # it from yet.
   private def origination_date_for_validation
@@ -435,7 +475,7 @@ class Loan < ApplicationRecord
   def changed_for_autosave?
     super || invalid_rate_changes.present? || rate_changes_precede_origination? ||
       (@rate_schedule_snapshot.present? && !@submitted_rate_changes.nil?) ||
-      @term_changes_assigned == true
+      @term_changes_assigned == true || @invalid_insurance_premium_rows.present?
   end
 
   after_save :clear_term_change_submission
@@ -805,6 +845,7 @@ class Loan < ApplicationRecord
 
   validates :day_count_convention, inclusion: { in: DAY_COUNT_CONVENTIONS }
   validate :first_payment_date_must_follow_origination
+  validate :insurance_premiums_must_be_amounts
 
   SCHEDULE_INPUTS.each do |input|
     define_method(:"#{input}=") do |value|
@@ -816,7 +857,7 @@ class Loan < ApplicationRecord
 
   # The premium is charged against the schedule, so it goes stale for both its
   # own inputs and the schedule's.
-  INSURANCE_INPUTS = %i[insurance_rate insurance_rate_type].freeze
+  INSURANCE_INPUTS = %i[insurance_rate insurance_rate_type insurance_premiums].freeze
 
   INSURANCE_INPUTS.each do |input|
     define_method(:"#{input}=") do |value|

@@ -83,21 +83,76 @@
       </div>
       <p class="text-xs text-secondary"><%= t("loans.form.day_count_convention_hint") %></p>
 
-      <div class="flex items-center gap-2">
-        <%# The premium many lenders quote beside the instalment. Charged
-            alongside it rather than inside it, so it moves the loan's total
-            cost without moving its repayment. %>
-        <%= loan_form.number_field :insurance_rate,
-                                 label: t("loans.form.insurance_rate"),
-                                 placeholder: t("loans.form.insurance_rate_placeholder"),
-                                 min: 0,
-                                 step: 0.005 %>
-        <%= loan_form.select :insurance_rate_type,
-                           loan_insurance_rate_type_options,
-                           { label: t("loans.form.insurance_rate_type"),
-                             include_blank: t("loans.form.none") } %>
+      <%# The premium many lenders quote beside the instalment. Charged
+          alongside it rather than inside it, so it moves the loan's total
+          cost without moving its repayment. %>
+      <% table_disabled = account.loan.insurance_rate_type != Loan::Insurance::INSURER_TABLE %>
+      <div class="space-y-2"
+           data-controller="loan-insurance"
+           data-loan-insurance-table-type-value="<%= Loan::Insurance::INSURER_TABLE %>"
+           data-loan-insurance-year-label-value="<%= t("loans.form.insurance_premium_year", year: "__year__") %>"
+           data-loan-insurance-total-label-value="<%= t("loans.form.insurance_premium_total") %>"
+           data-loan-insurance-currency-value="<%= account.currency || Current.family.currency %>">
+        <div class="flex items-center gap-2">
+          <div class="w-full" data-loan-insurance-target="rate" <%= "hidden" unless table_disabled %>>
+            <%= loan_form.number_field :insurance_rate,
+                                       label: t("loans.form.insurance_rate"),
+                                       placeholder: t("loans.form.insurance_rate_placeholder"),
+                                       min: 0,
+                                       step: 0.005 %>
+          </div>
+          <%= loan_form.select :insurance_rate_type,
+                             loan_insurance_rate_type_options,
+                             { label: t("loans.form.insurance_rate_type"),
+                               include_blank: t("loans.form.none") },
+                             { data: { loan_insurance_target: "type",
+                                       action: "change->loan-insurance#toggle" } } %>
+        </div>
+        <p class="text-xs text-secondary" data-loan-insurance-target="rateHint" <%= "hidden" unless table_disabled %>><%= t("loans.form.insurance_rate_hint") %></p>
+
+        <div class="space-y-2 pl-4 border-l border-primary" data-loan-insurance-target="section" <%= "hidden" if table_disabled %>>
+          <p class="text-xs text-secondary"><%= t("loans.form.insurance_premiums_hint") %></p>
+
+          <div class="space-y-2" data-loan-insurance-target="rows">
+            <% account.loan.insurance_premium_rows.each do |amount| %>
+              <%= render "loans/insurance_premium_row", amount: amount, disabled: table_disabled %>
+            <% end %>
+          </div>
+
+          <%# After the rows, so that removing them all still submits the key;
+              the model drops trailing blanks. %>
+          <input type="hidden" name="account[accountable_attributes][insurance_premium_rows][]" value=""
+                 <%= "disabled" if table_disabled %>>
+
+          <template data-loan-insurance-target="template">
+            <%= render "loans/insurance_premium_row", amount: nil %>
+          </template>
+
+          <%= render DS::Button.new(text: t("loans.form.insurance_premium_add"), icon: "plus", variant: "ghost", type: "button",
+                                    disabled: table_disabled, data: { action: "loan-insurance#add", loan_insurance_target: "add" }) %>
+
+          <%= render DS::Disclosure.new(variant: :inline, body_class: "space-y-2 mt-2") do |disclosure| %>
+            <% disclosure.with_summary_content do %>
+              <span class="text-sm text-secondary hover:text-primary flex items-center gap-1 py-2">
+                <%= icon "chevron-right", size: "sm", class: "group-open:rotate-90 transition-transform" %>
+                <%= t("loans.form.insurance_premium_paste") %>
+              </span>
+            <% end %>
+
+            <div class="form-field">
+              <div class="form-field__body">
+                <textarea class="form-field__input" rows="4" data-loan-insurance-target="paste"
+                          aria-label="<%= t("loans.form.insurance_premium_paste") %>"
+                          <%= "disabled" if table_disabled %>></textarea>
+              </div>
+            </div>
+            <%= render DS::Button.new(text: t("loans.form.insurance_premium_fill"), variant: "outline", type: "button",
+                                      disabled: table_disabled, data: { action: "loan-insurance#fill" }) %>
+          <% end %>
+
+          <p class="text-sm text-primary" data-loan-insurance-target="total" aria-live="polite"></p>
+        </div>
       </div>
-      <p class="text-xs text-secondary"><%= t("loans.form.insurance_rate_hint") %></p>
 
       <div class="flex items-center justify-between gap-4">
         <div class="space-y-1">

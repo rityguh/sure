@@ -4,7 +4,8 @@ module LoansHelper
   def loan_insurance_rate_type_options
     [
       [ t("loans.form.insurance_rate_type_level_term"), Loan::Insurance::LEVEL_TERM ],
-      [ t("loans.form.insurance_rate_type_decreasing_life"), Loan::Insurance::DECREASING_LIFE ]
+      [ t("loans.form.insurance_rate_type_decreasing_life"), Loan::Insurance::DECREASING_LIFE ],
+      [ t("loans.form.insurance_rate_type_insurer_table"), Loan::Insurance::INSURER_TABLE ]
     ]
   end
 

@@ -6,7 +6,10 @@
 # make every figure derived from the schedule disagree with the loan. This
 # reads the schedule and returns a parallel series instead.
 #
-# Two policies, which is what lenders sell:
+# An insurer's own table is used when the loan says so: one monthly premium per
+# loan year. A year past the end of the table carries no premium.
+#
+# Otherwise there are two policies, which is what lenders sell:
 #
 #   level_term       the premium is charged on the ORIGINAL principal for the
 #                    life of the loan, so it does not fall as the loan is
@@ -28,7 +31,8 @@ class Loan::Insurance
 
   LEVEL_TERM = "level_term".freeze
   DECREASING_LIFE = "decreasing_life".freeze
-  RATE_TYPES = [ LEVEL_TERM, DECREASING_LIFE ].freeze
+  INSURER_TABLE = "insurer_table".freeze
+  RATE_TYPES = [ LEVEL_TERM, DECREASING_LIFE, INSURER_TABLE ].freeze
 
   MONTHS_PER_YEAR = 12
 
@@ -39,7 +43,8 @@ class Loan::Insurance
     # against. Callers read `Loan#total_insurance`, which turns that nil into a
     # zero of the right currency.
     def for(loan)
-      return nil unless loan.insurance_rate&.positive?
+      table = loan.insurance_rate_type == INSURER_TABLE
+      return nil unless table ? loan.insurance_premiums.any? : loan.insurance_rate&.positive?
 
       schedule = loan.amortization_schedule
       return nil if schedule.nil?
@@ -49,14 +54,16 @@ class Loan::Insurance
         annual_rate: loan.insurance_rate,
         rate_type: loan.insurance_rate_type,
         principal: loan.original_balance,
-        currency: loan.account.currency
+        currency: loan.account.currency,
+        premiums_by_year: loan.insurance_premiums
       )
     end
   end
 
-  def initialize(schedule:, annual_rate:, rate_type:, principal:, currency:)
+  def initialize(schedule:, annual_rate:, rate_type:, principal:, currency:, premiums_by_year: [])
     @schedule = schedule
-    @annual_rate = BigDecimal(annual_rate.to_s)
+    @annual_rate = BigDecimal((annual_rate || 0).to_s)
+    @premiums_by_year = premiums_by_year
     @rate_type = rate_type
     @principal = principal
     @currency = currency
@@ -68,13 +75,17 @@ class Loan::Insurance
       opening = principal.amount
 
       schedule.payments.map do |payment|
-        base = level_term? ? principal.amount : opening
+        amount = if insurer_table?
+          @premiums_by_year.fetch((payment.number - 1) / MONTHS_PER_YEAR, 0)
+        else
+          (level_term? ? principal.amount : opening) * monthly_rate
+        end
         opening = payment.ending_balance.amount
 
         Premium.new(
           number: payment.number,
           date: payment.date,
-          amount: money((base * monthly_rate).round(currency_precision))
+          amount: money(BigDecimal(amount.to_s).round(currency_precision))
         )
       end
     end
@@ -93,6 +104,10 @@ class Loan::Insurance
 
   def level_term?
     rate_type == LEVEL_TERM
+  end
+
+  def insurer_table?
+    rate_type == INSURER_TABLE
   end
 
   private

@@ -18,6 +18,14 @@ fr:
       insurance_rate_placeholder: '0,36'
       insurance_rate_type: Type d'assurance
       insurance_rate_type_decreasing_life: Dégressive
+      insurance_rate_type_insurer_table: "Échéancier de l'assureur"
+      insurance_premiums_hint: "Un montant mensuel par année de prêt, tel que l'indique l'assureur."
+      insurance_premium_year: "Année %{year}"
+      insurance_premium_add: "Ajouter une année"
+      insurance_premium_remove: "Supprimer"
+      insurance_premium_paste: "Coller une colonne"
+      insurance_premium_fill: "Remplir les années"
+      insurance_premium_total: "Total sur la durée :"
       insurance_rate_type_level_term: Constante
       level_final_payment: "Dernière échéance constante"
       level_final_payment_hint: "Garde la dernière mensualité égale aux autres et impute l'écart d'arrondi sur les intérêts."
