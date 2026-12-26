@@ -106,7 +106,8 @@ class Loan
       day_count_convention: DEFAULT_DAY_COUNT_CONVENTION,
       term_changes: [],
       payment_grace_days: 0,
-      first_period_interest: nil
+      first_period_interest: nil,
+      level_final_payment: false
     )
       @starting_balance = BigDecimal(starting_balance.to_s)
       @accrual_start_date = accrual_start_date
@@ -138,6 +139,8 @@ class Loan
       # a full period on the starting balance: a projection that opens inside
       # a period a term change already shaped.
       @first_period_interest = first_period_interest.nil? ? nil : BigDecimal(first_period_interest.to_s)
+
+      @level_final_payment = level_final_payment
 
       raise ArgumentError, "payment schedule must not be empty" if @payment_schedule.empty?
       if @payment_schedule.length > MAX_PERIODS
@@ -282,6 +285,13 @@ class Loan
         # interest to settle.
         final = (@settle_at_schedule_end && index == @payment_schedule.length - 1) ||
           amortised_balance.zero? || payment >= amortised_balance + interest
+
+        # Some lenders keep the last instalment level and book the rounding
+        # residue as interest, which can then be negative.
+        if level_final?(index, payment, amortised_balance, interest)
+          interest = payment - amortised_balance
+          final = true
+        end
 
         step = AmortizationMath.step(
           balance: amortised_balance,
@@ -495,6 +505,18 @@ class Loan
         payment_date = @payment_schedule[index]
 
         @term_changes.select { |change| change[:date] > period_start && change[:date] <= payment_date }
+      end
+
+      # Only a rounding residue is absorbed: at most one minor unit per period.
+      # Anything larger is a real balance, and the last payment settles it. A
+      # period that charges no interest has none to book the residue in, so an
+      # interest-free loan repays it as principal.
+      def level_final?(index, payment, balance, interest)
+        return false unless @level_final_payment && index == @payment_schedule.length - 1
+        return false if interest.zero?
+
+        tolerance = BigDecimal(@payment_schedule.length) / (10**@currency_precision)
+        (payment - balance - interest).abs <= tolerance
       end
 
       def grace_day?(period_start, date)

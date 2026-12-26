@@ -19,6 +19,8 @@ fr:
       insurance_rate_type: Type d'assurance
       insurance_rate_type_decreasing_life: Dégressive
       insurance_rate_type_level_term: Constante
+      level_final_payment: "Dernière échéance constante"
+      level_final_payment_hint: "Garde la dernière mensualité égale aux autres et impute l'écart d'arrondi sur les intérêts."
       principal_only_transfers: Les virements liés portent uniquement sur le capital
       principal_only_transfers_hint: Activez cette option si vous virez uniquement le capital et enregistrez les intérêts séparément. Laissez-la désactivée si le virement lié correspond au paiement complet.
       subtype_none: Aucun

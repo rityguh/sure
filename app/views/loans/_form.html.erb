@@ -101,6 +101,15 @@
 
       <div class="flex items-center justify-between gap-4">
         <div class="space-y-1">
+          <p class="text-sm" id="level_final_payment_label"><%= t("loans.form.level_final_payment") %></p>
+          <p class="text-secondary text-sm"><%= t("loans.form.level_final_payment_hint") %></p>
+        </div>
+        <%= loan_form.toggle :level_final_payment,
+                            "aria-labelledby": "level_final_payment_label" %>
+      </div>
+
+      <div class="flex items-center justify-between gap-4">
+        <div class="space-y-1">
           <p class="text-sm" id="principal_only_transfers_label"><%= t("loans.form.principal_only_transfers") %></p>
           <p class="text-secondary text-sm"><%= t("loans.form.principal_only_transfers_hint") %></p>
         </div>

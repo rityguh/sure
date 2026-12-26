@@ -801,7 +801,7 @@ class Loan < ApplicationRecord
   # any of them drops the memoised schedule, as reload does, so a read after the
   # change answers with the new terms rather than the ones it was built from.
   SCHEDULE_INPUTS = %i[interest_rate term_months rate_type start_date variable_rate_schedule day_count_convention
-                        first_payment_date].freeze
+                        first_payment_date level_final_payment].freeze
 
   validates :day_count_convention, inclusion: { in: DAY_COUNT_CONVENTIONS }
   validate :first_payment_date_must_follow_origination

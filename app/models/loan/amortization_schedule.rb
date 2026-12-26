@@ -29,6 +29,7 @@ class Loan::AmortizationSchedule
         term_months: loan.term_months,
         start_date: loan.origination_date,
         first_payment_date: loan.first_payment_date,
+        level_final_payment: loan.level_final_payment?,
         currency: loan.account.currency,
         rate_resolver: (Loan::RateResolver.for(loan) if loan.variable_rate_type?),
         day_count_convention: loan.day_count_convention,
@@ -46,7 +47,7 @@ class Loan::AmortizationSchedule
   # table after an extra repayment or a new instalment.
   def initialize(principal:, annual_rate:, term_months:, start_date:, currency:, rate_resolver: nil,
                  day_count_convention: Loan::Simulator::DEFAULT_DAY_COUNT_CONVENTION, term_changes: [],
-                 first_payment_date: nil)
+                 first_payment_date: nil, level_final_payment: false)
     @currency = currency
     # Rounded to the currency at the door. A balance carrying more fractional
     # units than the currency has -- `first_valuation_amount` is decimal(19,4)
@@ -62,6 +63,7 @@ class Loan::AmortizationSchedule
     @day_count_convention = day_count_convention
     @term_changes = term_changes
     @first_payment_date = first_payment_date
+    @level_final_payment = level_final_payment
   end
 
   # True when this schedule re-amortises part-way through, i.e. the repayment
@@ -234,6 +236,7 @@ class Loan::AmortizationSchedule
           currency_precision: currency_precision,
           day_count_convention: @day_count_convention,
           term_changes: @term_changes,
+          level_final_payment: @level_final_payment,
           # The replay's window, so the schedule and the replay agree on which
           # period an extra repayment a few days after a due date belongs to.
           payment_grace_days: Loan::PrincipalPayments::PAYMENT_GRACE_DAYS

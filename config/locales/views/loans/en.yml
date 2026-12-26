@@ -54,6 +54,8 @@ en:
       insurance_rate_type: Insurance type
       insurance_rate_type_decreasing_life: Decreasing
       insurance_rate_type_level_term: Level term
+      level_final_payment: "Level final payment"
+      level_final_payment_hint: "Keep the last instalment equal to the others and book the rounding difference as interest."
       principal_only_transfers: Linked transfers are principal only
       principal_only_transfers_hint: Turn this on when you transfer only the principal and record the interest separately. Leave it off when the linked transfer is the full payment.
     new:
