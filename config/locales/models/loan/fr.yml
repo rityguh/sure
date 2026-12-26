@@ -1,9 +1,30 @@
 ---
 fr:
   activerecord:
+    attributes:
+      loan/term_change:
+        term_end_date: "Taux fixe jusqu'au"
+        payment: "Échéance"
+        extra_repayment: "Remboursement anticipé"
+        effective_date: "Date d'effet"
+        balance: "Solde confirmé"
     errors:
       models:
+        loan/term_change:
+          two_balance_changes: "Une modification accepte un remboursement anticipé ou un solde confirmé, pas les deux."
+          term_ends_before_it_starts: "La date de fin de taux fixe doit être postérieure à la date d'effet."
+          records_nothing: "Une modification nécessite un remboursement anticipé, un solde confirmé, une échéance ou une date de fin de taux fixe."
+          balance_change_in_the_future: "Un remboursement anticipé ou un solde confirmé ne peut pas être daté dans le futur."
         loan:
+          term_change_repayment_after_payoff: "Un remboursement anticipé est daté après le remboursement complet du prêt, par la dernière échéance ou par un solde nul. Datez-le avant, ou supprimez-le."
+          term_change_payment_below_interest: "L'échéance d'une modification doit au moins couvrir les intérêts de sa période."
+          term_change_not_after_origination: "Une modification qui change le solde ou l'échéance doit prendre effet après la date de début du prêt."
+          term_change_fixed_past_maturity: "La date de fin de taux fixe d'une modification ne peut pas dépasser la fin du prêt."
+          term_change_before_origination: "Une modification ne peut pas prendre effet avant le début du prêt."
+          term_change_balance_after_last_payment: "Un solde confirmé à la dernière échéance doit être nul, car il ne reste aucune échéance pour le rembourser. Allongez la durée du prêt pour l'enregistrer."
+          term_change_after_last_payment: "Une modification ne peut pas être datée après la dernière échéance de l'échéancier. Datez-la à cette échéance ou avant."
+          invalid_term_change: "Chaque ligne de modification nécessite une date d'effet, des montants numériques et, le cas échéant, une date de fin de taux fixe valide."
+          duplicate_term_change_date: "Deux lignes de modification ont la même date. Regroupez-les en une seule : une ligne peut contenir à la fois un remboursement anticipé et une nouvelle échéance."
           invalid_rate_change: Chaque ligne de changement de taux doit comporter une date d'effet et un taux.
           invalid_rate_schedule_snapshot: Les changements de taux n'ont pas pu être comparés au calendrier enregistré. Rechargez le prêt et appliquez de nouveau vos modifications.
           rate_change_before_origination: Un changement de taux ne peut pas prendre effet avant le déblocage du prêt.

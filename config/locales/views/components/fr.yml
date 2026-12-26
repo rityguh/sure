@@ -64,6 +64,10 @@ fr:
           start_value: La valeur de l'actif au début de cette journée
       chart:
         loan:
+          term_end: "Fin de la période à taux fixe"
+          scheduled_with_term_changes: "Échéancier actuel"
+          aria_term_end: "La période à taux fixe se termine le %{date}, avec un solde projeté de %{balance}."
+          aria_description_with_term_changes: "Graphique du solde du prêt. Solde enregistré : %{current_balance}. Fin de remboursement prévue : %{scheduled_payoff_date}. Fin de remboursement projetée à partir du solde actuel : %{projected_payoff_date}."
           actual: Solde enregistré
           aria_actual_history_starts: L'historique du solde enregistré commence le %{date}.
           aria_composition: L'infobulle de chaque échéance prévue la décompose en %{principal} et %{interest}.
