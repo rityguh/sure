@@ -57,6 +57,12 @@
       <p class="text-xs text-secondary"><%= t("loans.form.start_date_hint") %></p>
 
       <div class="flex items-center gap-2">
+        <%= loan_form.date_field :first_payment_date,
+                                 label: t("loans.form.first_payment_date") %>
+      </div>
+      <p class="text-xs text-secondary"><%= t("loans.form.first_payment_date_hint") %></p>
+
+      <div class="flex items-center gap-2">
         <%# Bounded here rather than validated on Loan: PlaidAccount::Liabilities::StudentLoanProcessor
             writes this column from provider dates, and a term the simulator will not walk is
             answered tolerantly there (no schedule, as for an unknown rate type). %>

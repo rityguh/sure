@@ -38,6 +38,8 @@ fr:
       rate_change_add: Ajouter un changement de taux
       rate_change_remove: Supprimer
       start_date: Date de déblocage
+      first_payment_date: "Date de première échéance"
+      first_payment_date_hint: "Date du premier prélèvement. Laissez vide pour un mois après la date de déblocage."
       start_date_hint: Date à laquelle les fonds du prêt ont été débloqués. L'historique du solde d'un nouveau prêt commence à cette date, et non à la date du solde d'ouverture. Laissez vide pour utiliser la date du solde d'ouverture.
     new:
       title: Saisir les détails du prêt

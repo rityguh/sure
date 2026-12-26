@@ -15,6 +15,7 @@ en:
           invalid_rate_change: Rate change rows need both an effective date and a rate.
           invalid_rate_schedule_snapshot: The rate changes could not be compared with the saved schedule. Reload the loan and reapply your changes.
           invalid_term_change: Term change rows need an effective date, amounts that are numbers and, if given, a valid fixed-until date.
+          first_payment_not_after_origination: The first payment date must be after the day the loan originated.
           rate_change_before_origination: A rate change cannot take effect before the loan originated.
           term_change_after_last_payment: A term change cannot be dated after the last payment on the schedule. Date it on or before that payment.
           term_change_balance_after_last_payment: A balance confirmed for the last payment of the term must be zero, because no payments are left to repay it. Lengthen the loan's term to record it.

@@ -125,6 +125,13 @@ class Loan < ApplicationRecord
     loan_origination_date.present? && rate_changes.any? { |date, _rate| date < loan_origination_date }
   end
 
+  private def first_payment_date_must_follow_origination
+    return unless first_payment_date && (will_save_change_to_first_payment_date? || will_save_change_to_start_date?)
+
+    origin = origination_date_for_validation
+    errors.add(:base, :first_payment_not_after_origination) if origin && first_payment_date <= origin
+  end
+
   # #origination_date, for a validation. Nil when there is no account to read
   # it from yet.
   private def origination_date_for_validation
@@ -764,7 +771,7 @@ class Loan < ApplicationRecord
 
     origin = origination_date_for_validation
     if origin.present? && term_months.to_i.between?(1, Simulator::MAX_PERIODS)
-      maturity = origin >> term_months
+      maturity = first_payment_date ? first_payment_date >> (term_months - 1) : origin >> term_months
       return :term_change_fixed_past_maturity if active_term_changes.any? { |change| change.term_end_date && change.term_end_date > maturity }
     end
 
@@ -793,9 +800,11 @@ class Loan < ApplicationRecord
   # The columns AmortizationSchedule.for reads from the loan itself. Assigning
   # any of them drops the memoised schedule, as reload does, so a read after the
   # change answers with the new terms rather than the ones it was built from.
-  SCHEDULE_INPUTS = %i[interest_rate term_months rate_type start_date variable_rate_schedule day_count_convention].freeze
+  SCHEDULE_INPUTS = %i[interest_rate term_months rate_type start_date variable_rate_schedule day_count_convention
+                        first_payment_date].freeze
 
   validates :day_count_convention, inclusion: { in: DAY_COUNT_CONVENTIONS }
+  validate :first_payment_date_must_follow_origination
 
   SCHEDULE_INPUTS.each do |input|
     define_method(:"#{input}=") do |value|
@@ -918,8 +927,10 @@ class Loan < ApplicationRecord
     origin = origination_date
     return 0 if origin.nil? || term_months.nil? || as_of < origin
 
+    # Counting starts the month before the first payment.
+    origin = first_payment_date << 1 if first_payment_date
     months = (as_of.year * 12 + as_of.month) - (origin.year * 12 + origin.month)
-    months -= 1 if origin + months.months > as_of
+    months -= 1 if origin >> months > as_of
 
     months.clamp(0, term_months)
   end

@@ -28,6 +28,7 @@ class Loan::AmortizationSchedule
         annual_rate: loan.interest_rate,
         term_months: loan.term_months,
         start_date: loan.origination_date,
+        first_payment_date: loan.first_payment_date,
         currency: loan.account.currency,
         rate_resolver: (Loan::RateResolver.for(loan) if loan.variable_rate_type?),
         day_count_convention: loan.day_count_convention,
@@ -44,7 +45,8 @@ class Loan::AmortizationSchedule
   # simulator takes. The schedule follows them, so it stays the lender's own
   # table after an extra repayment or a new instalment.
   def initialize(principal:, annual_rate:, term_months:, start_date:, currency:, rate_resolver: nil,
-                 day_count_convention: Loan::Simulator::DEFAULT_DAY_COUNT_CONVENTION, term_changes: [])
+                 day_count_convention: Loan::Simulator::DEFAULT_DAY_COUNT_CONVENTION, term_changes: [],
+                 first_payment_date: nil)
     @currency = currency
     # Rounded to the currency at the door. A balance carrying more fractional
     # units than the currency has -- `first_valuation_amount` is decimal(19,4)
@@ -59,6 +61,7 @@ class Loan::AmortizationSchedule
     @rate_resolver = rate_resolver
     @day_count_convention = day_count_convention
     @term_changes = term_changes
+    @first_payment_date = first_payment_date
   end
 
   # True when this schedule re-amortises part-way through, i.e. the repayment
@@ -196,11 +199,14 @@ class Loan::AmortizationSchedule
   end
 
   private
-    # One payment per month of the term, stepping from origination. `>>` gives
-    # the calendar-correct answer at month ends: 31 January plus one month is
+    # One payment per month of the term, stepping from the first payment date
+    # when the lender set one, otherwise from origination. `>>` gives the
+    # calendar-correct answer at month ends: 31 January plus one month is
     # 28 February, not 3 March.
     def payment_schedule
-      @payment_schedule ||= (1..term_months).map { |number| start_date >> number }
+      @payment_schedule ||= (1..term_months).map do |number|
+        @first_payment_date ? @first_payment_date >> (number - 1) : start_date >> number
+      end
     end
 
     def balance_adjustments

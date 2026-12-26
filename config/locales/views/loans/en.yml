@@ -44,6 +44,8 @@ en:
       term_change_add: Add term change
       term_change_remove: Remove
       start_date: Origination date
+      first_payment_date: "First payment date"
+      first_payment_date_hint: "When the first instalment is due. Leave blank for one month after the start date."
       start_date_hint: When the loan was drawn down. A new loan's balance history starts on this date, not the opening balance date. Leave blank to use the opening balance date.
       down_payment: Down payment
       insurance_rate: Insurance rate
